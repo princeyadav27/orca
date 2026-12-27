@@ -200,10 +200,19 @@ function removalCheckExecution(
   }
 }
 
+/** Override repo-local minimal stat settings so removal checks do not miss same-size edits. */
+export const FULL_STAT_CHECK_GIT_ARGS = [
+  '-c',
+  'core.checkStat=default',
+  '-c',
+  'core.trustctime=true'
+] as const
+
 function cleanStatusArgs(nullTerminated: boolean): string[] {
   return [
     '-c',
     'core.quotePath=false',
+    ...FULL_STAT_CHECK_GIT_ARGS,
     'status',
     '--porcelain',
     ...(nullTerminated ? ['-z'] : []),
@@ -215,6 +224,7 @@ function cleanStatusArgs(nullTerminated: boolean): string[] {
 
 function booleanCleanStatusArgs(): string[] {
   return [
+    ...FULL_STAT_CHECK_GIT_ARGS,
     'status',
     '--porcelain',
     '--untracked-files=normal',
