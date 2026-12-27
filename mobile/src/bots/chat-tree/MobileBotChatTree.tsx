@@ -17,6 +17,7 @@ import {
   type BotChatTreeChat,
   type BotChatTreeWorker
 } from '../../../../src/shared/bots/chat-tree/bot-chat-tree'
+import { customHomeChatTitle } from '../../../../src/shared/bots/chat-tree/bot-chat-tree-homes'
 import {
   BOT_CHAT_TREE_FIRST_SHOWN,
   botChatIsOpen,
@@ -126,7 +127,7 @@ const ChatGroup = memo(function ChatGroup({
   const slice = botChatTreeSlice(chat, shown, matches)
   const title =
     chat.origin === 'home'
-      ? t('bots.chats.home', 'Home Chat')
+      ? (customHomeChatTitle(chat.title) ?? t('bots.chats.home', 'Home Chat'))
       : chat.title || t('bots.chats.untitled', 'New chat')
   const label = useMobileBotChatLabel(chat, title)
   // A terminal run with no workspace has nothing the phone can open.

@@ -1,7 +1,10 @@
 // One chats tree on the agent's host, projected for whoever reads it: every chat of the agent, for the
 // owner and each teammate alike (teammate-rules.ts, rule 1). Only Homes are viewer-relative: the
 // viewer's own is the Home row; everyone else's lists by its person's name.
-import { OWNER_UNMADE_HOME_ID } from '../../../shared/bots/chat-tree/bot-chat-tree-homes'
+import {
+  customHomeChatTitle,
+  OWNER_UNMADE_HOME_ID
+} from '../../../shared/bots/chat-tree/bot-chat-tree-homes'
 import type { BotChatTreeChat, BotChatTreeRead } from '../../../shared/bots/chat-tree/bot-chat-tree'
 import {
   HOME_CHAT_TITLE,
@@ -99,15 +102,27 @@ export function botChatTreeForViewer(
       return [wire]
     }
     if (sameBotHome(of, viewer.person)) {
-      return [{ ...wire, origin: 'home', title: HOME_CHAT_TITLE }]
+      return [
+        {
+          ...wire,
+          origin: 'home',
+          title:
+            of === 'owner' ? (customHomeChatTitle(wire.title) ?? HOME_CHAT_TITLE) : HOME_CHAT_TITLE
+        }
+      ]
     }
     // Another's Home not made yet shows only while a closed chat's worker runs under it.
     if (isUnmadeHome(chat.chatId) && chat.runningTotal === 0) {
       return []
     }
     const name = personName(viewer, of)
-    // A Home not made yet has no record to be titled by; the owner's record reads "Home".
-    const title = isUnmadeHome(chat.chatId) || of === 'owner' ? personHomeName(name) : wire.title
+    // A Home not made yet has no record to be titled by; an unrenamed owner Home reads "Home".
+    const customOwnerTitle = of === 'owner' ? customHomeChatTitle(wire.title) : null
+    const title = isUnmadeHome(chat.chatId)
+      ? personHomeName(name)
+      : of === 'owner'
+        ? (customOwnerTitle ?? personHomeName(name))
+        : wire.title
     return [{ ...wire, origin: 'side', homeOf: name, title }]
   })
   const hasHome = chats.some((chat) => chat.origin === 'home' && !chat.closed)

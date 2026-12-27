@@ -8,6 +8,7 @@ import { cn } from '@/lib/class-names'
 import { useAppStoreFields } from '@/store/use-app-store-keys'
 import type { Bot } from '#shared/bot-types'
 import { botChatFoldKey } from '#shared/bots/chat-tree/bot-chat-tree'
+import { customHomeChatTitle } from '#shared/bots/chat-tree/bot-chat-tree-homes'
 import type { BotRowLineChat } from '#shared/bots/sidebar/bot-row-line'
 import {
   botLiveWorkspaceIds,
@@ -330,7 +331,10 @@ function BotSidebarChat({
   const t = useTranslate()
   const { chat, foldable, open, lines, paging, steps } = view
   const { toggle, highlight } = useBotChatPress(bot, chat.chatId)
-  const title = chat.origin === 'home' ? t('bots.chats.home', 'Home Chat') : chat.title
+  const title =
+    chat.origin === 'home'
+      ? (customHomeChatTitle(chat.title) ?? t('bots.chats.home', 'Home Chat'))
+      : chat.title
   const { waiting, running, beside, label } = useBotChatAsks(bot, view, title, others)
   // A press only switches to the chat; only the chevron shows or hides its workers. Pressed while
   // its chat is already in front, it flashes that chat's pane so the press visibly lands.

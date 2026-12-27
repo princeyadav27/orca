@@ -8,6 +8,7 @@ import {
   type BotChatHostFacts,
   type BotChatTreeDispatch
 } from '../../../shared/bots/chat-tree/bot-chat-tree-model'
+import { customHomeChatTitle } from '#shared/bots/chat-tree/bot-chat-tree-homes'
 import type { BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
 import { botChatTreeForViewer } from './bot-chat-tree-viewer'
 import { searchBotChats } from '../chats/bot-chat-search-host'
@@ -172,4 +173,65 @@ it('keeps owner read marks and tabs out of a teammate search on the same cached 
   expect(mine.chats[0]).toMatchObject({ unread: true, tab: true })
   expect(shared.chats[0]?.unread).toBe(false)
   expect(shared.chats[0]?.tab).toBeUndefined()
+})
+
+describe('customHomeChatTitle', () => {
+  it('keeps trimmed custom names and treats empty or default names as unset', () => {
+    expect(customHomeChatTitle(' MyBot ')).toBe('MyBot')
+    expect(customHomeChatTitle('')).toBeNull()
+    expect(customHomeChatTitle('   ')).toBeNull()
+    expect(customHomeChatTitle(null)).toBeNull()
+    expect(customHomeChatTitle('Home')).toBeNull()
+    expect(customHomeChatTitle(HOME_CHAT_TITLE)).toBeNull()
+  })
+})
+
+describe('owner Home Chat custom title projection', () => {
+  const buildWithOwnerTitle = (title: string) => {
+    const host = buildBotChatTree({
+      chats: [
+        chat('owner-home', { origin: 'home', title, whoseHome: 'owner' }),
+        chat('alice-home', { title: 'Alice’s Home', whoseHome: { accountId: ALICE } })
+      ],
+      placed: [],
+      workers: new Map()
+    })
+    return {
+      owner: botChatTreeForViewer(host, owner, { page: false }),
+      alice: botChatTreeForViewer(host, viewerAlice, { page: false })
+    }
+  }
+
+  it('preserves a custom name on the owner’s Home Chat for both the owner and teammates', () => {
+    const { owner: ownerTree, alice: aliceTree } = buildWithOwnerTitle('MyBot')
+    expect(ownerTree.chats.find((entry) => entry.chatId === 'owner-home')).toMatchObject({
+      origin: 'home',
+      title: 'MyBot'
+    })
+    expect(aliceTree.chats.find((entry) => entry.chatId === 'owner-home')).toMatchObject({
+      origin: 'side',
+      homeOf: 'Jin',
+      title: 'MyBot'
+    })
+    expect(aliceTree.chats.find((entry) => entry.chatId === 'alice-home')).toMatchObject({
+      origin: 'home',
+      title: HOME_CHAT_TITLE
+    })
+  })
+
+  it.each(['', 'Home', HOME_CHAT_TITLE])(
+    'falls back to the default Home labels when owner title is %j',
+    (title) => {
+      const { owner: ownerTree, alice: aliceTree } = buildWithOwnerTitle(title)
+      expect(ownerTree.chats.find((entry) => entry.chatId === 'owner-home')).toMatchObject({
+        origin: 'home',
+        title: HOME_CHAT_TITLE
+      })
+      expect(aliceTree.chats.find((entry) => entry.chatId === 'owner-home')).toMatchObject({
+        origin: 'side',
+        homeOf: 'Jin',
+        title: 'Jin’s Home'
+      })
+    }
+  )
 })

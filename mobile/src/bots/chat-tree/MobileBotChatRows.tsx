@@ -9,6 +9,7 @@ import {
   groupBotLineAgents
 } from '../../../../src/shared/bots/sidebar/bot-sidebar-workspaces'
 import { chatFoldSummary } from '../../../../src/shared/bots/chat-tree/bot-chat-tree'
+import { customHomeChatTitle } from '../../../../src/shared/bots/chat-tree/bot-chat-tree-homes'
 import { botSidebarWorkerPagingLabel } from '../../../../src/shared/bots/sidebar/bot-sidebar-tree'
 import type { WorktreeStatus } from '../../../../src/shared/worktree/row-display/worktree-status-rollup'
 import { AgentSpinner } from '../../agents/presentation/AgentSpinner'
@@ -63,7 +64,10 @@ function ChatRowComponent({
   const reduceMotion = useReduceMotion()
   const { chat, foldable, open, trailing } = facts
   const age = useTimeAgo(trailing?.kind === 'time' ? trailing.at : null, t)
-  const title = chat.origin === 'home' ? t('bots.chats.home', 'Home Chat') : chat.title
+  const title =
+    chat.origin === 'home'
+      ? (customHomeChatTitle(chat.title) ?? t('bots.chats.home', 'Home Chat'))
+      : chat.title
   const label = useMobileBotChatLabel(chat, title)
   const text = trailing?.kind === 'summary' ? chatFoldSummary(t, trailing.counts) : age
   const toggle = foldable

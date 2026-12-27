@@ -10,6 +10,7 @@ import type { AutomationRun } from '../../../shared/automations/history/automati
 import type { Bot } from '../../../shared/bot-types'
 import { botOfHomeWorkspace } from '../../../shared/bots/workspaces/bot-homes'
 import type { BotChatTreeChat } from '../../../shared/bots/chat-tree/bot-chat-tree'
+import { customHomeChatTitle } from '#shared/bots/chat-tree/bot-chat-tree-homes'
 import { HOME_CHAT_TITLE } from '../../../shared/bots/chat-tree/bot-chat-tree-model'
 import { botHomeRoots, botHomes, type BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
 import {
@@ -213,7 +214,7 @@ function botChatBaseChatOfRow(
     ...(worker ? { worker } : {}),
     ...(row.homeOf ? { whoseHome: row.homeOf } : {}),
     title: ownerHome
-      ? HOME_CHAT_TITLE
+      ? (customHomeChatTitle(row.title) ?? HOME_CHAT_TITLE)
       : row.title ||
         origin?.title ||
         // An unnamed chat keeps the name its tab gave it once the tab closes.
